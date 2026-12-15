@@ -62,7 +62,7 @@ The target selected was **Metasploitable 2**. The lab reused an existing Virtual
 
 A connectivity check and two nmap scans were run against the target.
 
-**Evidence — Connectivity check (ping):**
+**Evidence: Connectivity check (ping):**
 <img width="1270" height="177" alt="ping -c" src="https://github.com/user-attachments/assets/5249d633-2b54-401d-879f-673d588ac94b" />
 
 
@@ -200,6 +200,13 @@ This was the first time I manually triggered the vsFTPd backdoor via FTP and net
 - Findings marked Confirmed were exploited live; the remainder are based on service version and configuration evidence and were not individually exploited.
 - A small number of nmap vulnerability scripts errored during scanning (SQL injection, SMB regsvc-dos) and were treated as untested.
 - Testing was confined to a single host in an isolated, intentionally vulnerable training lab with no connection to the public internet.
+
+## 12. AUTHOR
+
+**Emmanuel-Osagie Esosa Ifeoluwa**
+
+- **LinkedIn:** [https://www.linkedin.com/in/esosa-ifeoluwa-emmanuel-4b2364349](https://www.linkedin.com/in/esosa-ifeoluwa-emmanuel-4b2364349)
+
 
 ---
 
