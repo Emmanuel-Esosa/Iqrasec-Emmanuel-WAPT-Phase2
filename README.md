@@ -1,4 +1,4 @@
-# WAPT Internship — Phase 2: Vulnerable Machine Deployment & Practical Penetration Testing
+# WAPT Internship Phase 2: Vulnerable Machine Deployment & Practical Penetration Testing
 
 | Field | Detail |
 |---|---|
