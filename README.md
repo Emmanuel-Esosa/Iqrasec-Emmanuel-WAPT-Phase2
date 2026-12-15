@@ -16,7 +16,7 @@ This assessment was performed entirely within an isolated, personally owned virt
 
 For Phase 2 of the WAPT Internship, the task was to deploy an intentionally vulnerable machine in an isolated virtual lab, perform reconnaissance and enumeration, identify vulnerabilities, exploit the target to gain unauthorized access, and document the full process in a professional VAPT report.
 
-The target selected was **Metasploitable 2**. The lab reused an existing VirtualBox environment originally built for a separate cybersecurity training program, re-validated for this engagement.
+The target selected was **Metasploitable 2**. The lab reused an existing VirtualBox environment originally built for a separate cybersecurity training, re-validated for this engagement.
 
 ## 2. Lab Setup and Network Configuration
 
