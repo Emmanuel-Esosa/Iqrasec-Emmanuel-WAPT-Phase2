@@ -1,1 +1,201 @@
-# Iqrasec-Emmanuel-WAPT-Phase2
+# WAPT Internship — Phase 2: Vulnerable Machine Deployment & Practical Penetration Testing
+
+| Field | Detail |
+|---|---|
+| Intern | Emmanuel-Osagie Esosa Ifeoluwa |
+| Program | IqraSec Academy — WAPT Internship, Phase 2 |
+| Target | Metasploitable 2 |
+| Assessment date | [INSERT DATE] |
+| Report date | 15 December 2026 |
+
+## Disclaimer
+
+This assessment was performed entirely within an isolated, personally owned virtual lab environment against Metasploitable 2, a machine intentionally built and distributed for penetration-testing practice. No systems outside this lab were accessed, scanned, or tested at any point. This report and its contents are for educational purposes as part of the IqraSec Academy WAPT Internship and must not be used against any system without explicit written authorization.
+
+## 1. Introduction
+
+For Phase 2 of the WAPT Internship, the task was to deploy an intentionally vulnerable machine in an isolated virtual lab, perform reconnaissance and enumeration, identify vulnerabilities, exploit the target to gain unauthorized access, and document the full process in a professional VAPT report.
+
+The target selected was **Metasploitable 2**. The lab reused an existing VirtualBox environment originally built for a separate cybersecurity training program, re-validated for this engagement.
+
+## 2. Lab Setup and Network Configuration
+
+| Component | Detail |
+|---|---|
+| Hypervisor | Oracle VirtualBox |
+| Isolated network | TSAcademyNet — VirtualBox NAT Network, 10.0.2.0/24 |
+| Attacker machine | Kali Linux (10.0.2.2) |
+| Target machine | Metasploitable 2 (10.0.2.10, static IP) |
+| Internet access to target | None — NAT Network has no route to the public internet |
+
+**Evidence — VirtualBox Network Settings (TSAcademyNet):**
+<img width="1434" height="739" alt="TSacademy net" src="https://github.com/user-attachments/assets/d89375f5-c545-431b-afb0-de33494ce29a" />
+
+
+## 3. Target Machine Details
+
+| Attribute | Value |
+|---|---|
+| Name | Metasploitable 2 |
+| IP address | 10.0.2.10 |
+| Operating system | Ubuntu-based Linux, kernel 2.6.24 |
+| Purpose | Intentionally vulnerable training target (VulnHub) |
+
+## 4. Scope and Methodology
+
+**Scope:** Metasploitable 2 at 10.0.2.10, within the isolated TSAcademyNet NAT Network only. No host outside the lab was tested.
+
+**Approach:** Reconnaissance → Enumeration → Exploitation → Post-exploitation / Reporting.
+
+**Tools used:**
+
+| Tool | Purpose |
+|---|---|
+| nmap | Service discovery (-sV) and vulnerability scripting (--script vuln) |
+| ftp (CLI client) | Manually triggering the vsFTPd 2.3.4 backdoor |
+| netcat (nc) | Manual exploitation of the resulting backdoor and bindshell listeners, outside of Metasploit |
+
+## 5. Reconnaissance and Enumeration
+
+A connectivity check and two nmap scans were run against the target.
+
+**Evidence — Connectivity check (ping):**
+<img width="1270" height="177" alt="ping -c" src="https://github.com/user-attachments/assets/5249d633-2b54-401d-879f-673d588ac94b" />
+
+
+```
+ping -c 3 10.0.2.10
+```
+
+**Evidence — nmap -sV full service scan (23 open ports identified):**
+<img width="1434" height="658" alt="nmap sv" src="https://github.com/user-attachments/assets/ef576304-bf3b-42e7-8aa8-31cc47e3abe0" />
+
+
+```
+nmap -sV 10.0.2.10
+```
+
+**Evidence — nmap --script vuln scan (vsFTPd flagged VULNERABLE (Exploitable)):**
+<img width="1432" height="735" alt="vuln scan vsFTPd" src="https://github.com/user-attachments/assets/6b4cac9b-c4bc-43eb-a7e0-4e3a0498ef9a" />
+
+
+```
+nmap --script vuln 10.0.2.10
+```
+
+## 6. Vulnerabilities Identified
+
+14 reportable findings were identified in total.
+
+| # | Finding (port / service) | CVE | Severity | Status |
+|---|---|---|---|---|
+| 1 | vsFTPd 2.3.4 backdoor (21/ftp) | CVE-2011-2523 | Critical | **Confirmed** |
+| 2 | Root bindshell (1524/tcp) | No CVE (backdoor) | Critical | **Confirmed** |
+| 3 | UnrealIRCd backdoor (6667/irc) | CVE-2010-2075 | Critical | Assessed |
+| 4 | Java RMI default config RCE (1099) | RMI default config | Critical | Assessed |
+| 5 | Samba usermap_script RCE (139, 445) | CVE-2007-2447 | High | Assessed |
+| 6 | Exposed MySQL and PostgreSQL (3306, 5432) | Weak/default creds | High | Assessed |
+| 7 | World-readable NFS export (2049) | Misconfiguration | High | Assessed |
+| 8 | VNC weak authentication (5900) | Weak credentials | High | Assessed |
+| 9 | Tomcat default manager login (8180) | Default credentials | High | Assessed |
+| 10 | Cleartext services: Telnet, rlogin, rsh, rexec | Insecure protocol | Medium | Assessed |
+| 11 | Outdated software (OpenSSH, Apache, BIND, ProFTPd, Postfix) | Multiple | Medium | Assessed |
+| 12 | Weak TLS/SSL (CCS Injection, POODLE, weak DH) | CVE-2014-0224/3566/4000 | Medium | Assessed |
+| 13 | Web app issues (CSRF, phpinfo, phpMyAdmin, directory listing) | Misconfiguration | Medium | Assessed |
+| 14 | Weak password hashing (MD5 in /etc/shadow) | Misconfiguration | Medium | Assessed |
+
+## 7. Exploitation Methodology and Evidence
+
+### 7.1 vsFTPd 2.3.4 Backdoor (CVE-2011-2523)
+
+The vulnerability scan flagged the FTP service on port 21 as VULNERABLE (Exploitable). This version of vsFTPd contains a backdoor: sending a username ending in the sequence `:)` to the FTP service opens a listener on port 6200 that spawns a root shell to any client that connects to it.
+
+```
+ftp 10.0.2.10
+Username: user:)
+Password: (any value)
+```
+
+**Evidence — FTP session with the trigger username submitted:**
+<img width="1426" height="278" alt="ftp" src="https://github.com/user-attachments/assets/2812f1d7-8193-444c-ab56-327057e91cff" />
+
+
+
+```
+nc 10.0.2.10 6200
+id
+```
+
+**Evidence — id executed through the backdoor shell, returning uid=0(root):**
+<img width="1417" height="191" alt="nc id" src="https://github.com/user-attachments/assets/4a5f9e91-60f1-4e88-b518-1e4eb5494d37" />
+
+
+
+### 7.2 Root Bindshell on Port 1524/tcp
+
+Port 1524 was identified in nmap as an open "bindshell" service, with nmap's own service-detection banner identifying it directly as "Metasploitable root shell." This is a separate, unauthenticated root shell to the vsFTPd backdoor above, exploited the same way using netcat, outside of any Metasploit module.
+
+### 7.3 Credential Disclosure via /etc/shadow
+
+From the root shell obtained via the vsFTPd backdoor, `whoami` and `hostname` were run to confirm the session belonged to the target, followed by `cat /etc/shadow` to confirm the full extent of the compromise. The hashes are stored using the legacy, weak MD5 format (`$1$` prefix).
+
+```
+whoami
+hostname
+cat /etc/shadow
+```
+
+**Evidence — whoami, hostname, and the start of the /etc/shadow dump:**
+<img width="1427" height="731" alt="etc shadow screensjot" src="https://github.com/user-attachments/assets/839d36e0-ce28-424a-b9db-5af1a012bede" />
+
+
+**Evidence — /etc/shadow continued, showing password hashes for every local account:**
+<img width="1432" height="746" alt="etc shadow continued" src="https://github.com/user-attachments/assets/fdd9e4ac-646d-4d03-89ab-c248e9b82b07" />
+
+
+### 7.4 Samba usermap_script RCE (CVE-2007-2447)
+
+Metasploitable 2 ships with a misconfigured "username map script" option in smb.conf. This finding is assessed from service-version evidence (Samba smbd 3.X–4.X on ports 139/445); live exploitation via Metasploit (`exploit/multi/samba/usermap_script`) is a recommended next step to upgrade this finding to Confirmed.
+
+## 8. Proof of Successful Compromise
+
+| Command | Result |
+|---|---|
+| id | uid=0(root) gid=0(root) — confirmed via vsFTPd backdoor |
+| whoami | root |
+| hostname | metasploitable |
+| cat /etc/shadow | Returned password hashes for every local account |
+
+## 9. Risk Assessment and Impact
+
+**Overall risk rating: Critical.**
+
+| Finding | Likelihood | Impact | Risk Rating |
+|---|---|---|---|
+| vsFTPd 2.3.4 backdoor | High | Full root compromise | Critical |
+| Root bindshell (1524/tcp) | High | Full root compromise | Critical |
+| /etc/shadow credential disclosure | High | Full credential exposure, offline cracking | Critical |
+
+An unauthenticated attacker with network access to this host can obtain full root control in minutes, using at least two independent, trivially automatable methods. Impact includes complete control over the system and its data, disclosure of every local credential, and potential use of the host as a pivot point into other systems.
+
+## 10. Remediation Recommendations
+
+1. **Patch Management** — Remove or upgrade all backdoored and outdated services (vsFTPd, UnrealIRCd, Samba, OpenSSH, Apache, BIND, ProFTPd).
+2. **Secure Configuration / System Hardening** — Disable unneeded services (IRC, Java RMI, Telnet, rsh/rlogin/rexec); remove the port 1524 backdoor; rebuild from a known-clean baseline.
+3. **Access Control** — Bind MySQL/PostgreSQL to localhost; lock down NFS exports; strong VNC authentication; remove default Tomcat credentials.
+4. **Encryption** — Disable SSLv3 and weak ciphers; enforce modern TLS with 2048-bit+ Diffie-Hellman.
+5. **Identity and Password Management** — Migrate password hashes to SHA-512; enforce complexity and rotation.
+
+## 11. Conclusion and Lessons Learned
+
+Metasploitable 2 at 10.0.2.10 is critically exposed: an unauthenticated attacker on the same network can reach full root control through at least two independent paths in minutes, and from there disclose every credential on the system. Immediate priority is removal of the two outright backdoors (vsFTPd, port 1524), followed by the configuration and patch-management fixes above.
+
+[Add your own reflection here — e.g. first time manually triggering a backdoor with netcat rather than relying on a Metasploit module, what that clarified about how the exploit actually works.]
+
+**Limitations:**
+- Findings marked Confirmed were exploited live; the remainder are based on service version and configuration evidence and were not individually exploited.
+- A small number of nmap vulnerability scripts errored during scanning (SQL injection, SMB regsvc-dos) and were treated as untested.
+- Testing was confined to a single host in an isolated, intentionally vulnerable training lab with no connection to the public internet.
+
+---
+*Part of the IqraSec Academy WAPT Internship, Phase 2.*
