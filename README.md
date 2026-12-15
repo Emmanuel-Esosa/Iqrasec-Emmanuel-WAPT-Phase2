@@ -82,7 +82,8 @@ nmap -sV 10.0.2.10
 ```
 
 **Evidence: nmap --script vuln scan (vsFTPd flagged VULNERABLE (Exploitable)):**
-<img width="1432" height="735" alt="vuln scan vsFTPd" src="https://github.com/user-attachments/assets/6b4cac9b-c4bc-43eb-a7e0-4e3a0498ef9a" />
+<img width="1440" height="743" alt="vuln scan" src="https://github.com/user-attachments/assets/bc9b52cf-c759-41e7-a695-239266fd4925" />
+
 
 
 ```
