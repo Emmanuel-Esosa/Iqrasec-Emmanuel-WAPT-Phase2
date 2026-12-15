@@ -161,7 +161,7 @@ Metasploitable 2 ships with a misconfigured "username map script" option in smb.
 
 | Command | Result |
 |---|---|
-| id | uid=0(root) gid=0(root) — confirmed via vsFTPd backdoor |
+| id | uid=0(root) gid=0(root), confirmed via vsFTPd backdoor |
 | whoami | root |
 | hostname | metasploitable |
 | cat /etc/shadow | Returned password hashes for every local account |
@@ -180,17 +180,17 @@ An unauthenticated attacker with network access to this host can obtain full roo
 
 ## 10. Remediation Recommendations
 
-1. **Patch Management** — Remove or upgrade all backdoored and outdated services (vsFTPd, UnrealIRCd, Samba, OpenSSH, Apache, BIND, ProFTPd).
-2. **Secure Configuration / System Hardening** — Disable unneeded services (IRC, Java RMI, Telnet, rsh/rlogin/rexec); remove the port 1524 backdoor; rebuild from a known-clean baseline.
-3. **Access Control** — Bind MySQL/PostgreSQL to localhost; lock down NFS exports; strong VNC authentication; remove default Tomcat credentials.
-4. **Encryption** — Disable SSLv3 and weak ciphers; enforce modern TLS with 2048-bit+ Diffie-Hellman.
-5. **Identity and Password Management** — Migrate password hashes to SHA-512; enforce complexity and rotation.
+1. **Patch Management**: Remove or upgrade all backdoored and outdated services (vsFTPd, UnrealIRCd, Samba, OpenSSH, Apache, BIND, ProFTPd).
+2. **Secure Configuration / System Hardening** : Disable unneeded services (IRC, Java RMI, Telnet, rsh/rlogin/rexec); remove the port 1524 backdoor; rebuild from a known-clean baseline.
+3. **Access Control** : Bind MySQL/PostgreSQL to localhost; lock down NFS exports; strong VNC authentication; remove default Tomcat credentials.
+4. **Encryption** : Disable SSLv3 and weak ciphers; enforce modern TLS with 2048-bit+ Diffie-Hellman.
+5. **Identity and Password Management** : Migrate password hashes to SHA-512; enforce complexity and rotation.
 
 ## 11. Conclusion and Lessons Learned
 
 Metasploitable 2 at 10.0.2.10 is critically exposed: an unauthenticated attacker on the same network can reach full root control through at least two independent paths in minutes, and from there disclose every credential on the system. Immediate priority is removal of the two outright backdoors (vsFTPd, port 1524), followed by the configuration and patch-management fixes above.
 
-This was the first time I manually triggered the vsFTPd backdoor via FTP and netcat myself, rather than relying on an automated Metasploit module — it helped clarify exactly what's happening under the hood: sending a crafted username opens a listener port, and connecting to that port directly hands over a root shell with zero authentication.
+This was the first time I manually triggered the vsFTPd backdoor via FTP and netcat myself, rather than relying on an automated Metasploit module, it helped clarify exactly what's happening under the hood: sending a crafted username opens a listener port, and connecting to that port directly hands over a root shell with zero authentication.
 
 **Limitations:**
 - Findings marked Confirmed were exploited live; the remainder are based on service version and configuration evidence and were not individually exploited.
