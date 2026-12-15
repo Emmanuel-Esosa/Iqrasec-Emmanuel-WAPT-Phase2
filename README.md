@@ -5,7 +5,7 @@
 | Intern | Emmanuel-Osagie Esosa Ifeoluwa |
 | Program | IqraSec Academy — WAPT Internship, Phase 2 |
 | Target | Metasploitable 2 |
-| Assessment date | [INSERT DATE] |
+| Assessment date | 7 December 2026 |
 | Report date | 15 December 2026 |
 
 ## Disclaimer
@@ -190,7 +190,7 @@ An unauthenticated attacker with network access to this host can obtain full roo
 
 Metasploitable 2 at 10.0.2.10 is critically exposed: an unauthenticated attacker on the same network can reach full root control through at least two independent paths in minutes, and from there disclose every credential on the system. Immediate priority is removal of the two outright backdoors (vsFTPd, port 1524), followed by the configuration and patch-management fixes above.
 
-[Add your own reflection here — e.g. first time manually triggering a backdoor with netcat rather than relying on a Metasploit module, what that clarified about how the exploit actually works.]
+This was the first time I manually triggered the vsFTPd backdoor via FTP and netcat myself, rather than relying on an automated Metasploit module — it helped clarify exactly what's happening under the hood: sending a crafted username opens a listener port, and connecting to that port directly hands over a root shell with zero authentication.
 
 **Limitations:**
 - Findings marked Confirmed were exploited live; the remainder are based on service version and configuration evidence and were not individually exploited.
