@@ -44,6 +44,9 @@ The target selected was **Metasploitable 2**. The lab reused an existing Virtual
 | Operating system | Ubuntu-based Linux, kernel 2.6.24 |
 | Purpose | Intentionally vulnerable training target (VulnHub) |
 
+<img width="1434" height="740" alt="metasploitable IP" src="https://github.com/user-attachments/assets/d0d8c9e5-f517-48f0-98b1-6c19209315ff" />
+
+
 ## 4. Scope and Methodology
 
 **Scope:** Metasploitable 2 at 10.0.2.10, within the isolated TSAcademyNet NAT Network only. No host outside the lab was tested.
