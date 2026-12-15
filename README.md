@@ -85,6 +85,7 @@ nmap -sV 10.0.2.10
 ```
 nmap --script vuln 10.0.2.10
 ```
+> **Note:** The nmap --script vuln scan had already been performed on 4 November 2026 and saved to vuln_scan.txt, it was retrieved and reviewed (cat vuln_scan.txt) rather than re-executed, since Metasploitable 2's vulnerable configuration is static and the original scan's findings remain valid.
 
 ## 6. Vulnerabilities Identified
 
