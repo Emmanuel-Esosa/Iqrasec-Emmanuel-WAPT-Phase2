@@ -202,4 +202,3 @@ Metasploitable 2 at 10.0.2.10 is critically exposed: an unauthenticated attacker
 
 
 
-ernship, Phase 2.*
