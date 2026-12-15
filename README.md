@@ -3,7 +3,7 @@
 | Field | Detail |
 |---|---|
 | Intern | Emmanuel-Osagie Esosa Ifeoluwa |
-| Program | IqraSec Academy — WAPT Internship, Phase 2 |
+| Program | IqraSec Academy: WAPT Internship, Phase 2 |
 | Target | Metasploitable 2 |
 | Assessment date | 7 December 2026 |
 | Report date | 15 December 2026 |
@@ -23,10 +23,10 @@ The target selected was **Metasploitable 2**. The lab reused an existing Virtual
 | Component | Detail |
 |---|---|
 | Hypervisor | Oracle VirtualBox |
-| Isolated network | TSAcademyNet — VirtualBox NAT Network, 10.0.2.0/24 |
+| Isolated network | TSAcademyNet: VirtualBox NAT Network, 10.0.2.0/24 |
 | Attacker machine | Kali Linux (10.0.2.2) |
 | Target machine | Metasploitable 2 (10.0.2.10, static IP) |
-| Internet access to target | None — NAT Network has no route to the public internet |
+| Internet access to target | None: NAT Network has no route to the public internet |
 
 **Evidence: VirtualBox Network Settings (TSAcademyNet):**
 <img width="1434" height="739" alt="TSacademy net" src="https://github.com/user-attachments/assets/d89375f5-c545-431b-afb0-de33494ce29a" />
