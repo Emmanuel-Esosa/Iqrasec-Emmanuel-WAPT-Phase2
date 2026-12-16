@@ -241,8 +241,11 @@ The resulting shell was verified using identity-checking commands. The output co
 An unauthenticated attacker with network access to this host can obtain full root control in minutes, using at least two independent, trivially automatable methods. The practical impact of this level of access includes:
 
 •    Complete read/write/execute control over the target system and all data stored on it.
+
 •    Disclosure of every local account's password hash, enabling offline cracking and potential credential reuse against other systems.
+
 •    Use of the compromised host as a pivot point to attack other systems reachable from it, extending the impact beyond the single host.
+
 •    No audit trail or authentication barrier for any of the three backdoor/misconfiguration paths exploited, meaning compromise would likely go undetected without dedicated monitoring.
 
 Likelihood is rated High for all four confirmed findings: each requires only network reachability and no credentials, authentication bypass, or user interaction.
