@@ -1,4 +1,4 @@
-# WAPT Internship Phase 2: Vulnerable Machine Deployment & Practical Penetration Testing
+<img width="468" height="172" alt="image" src="https://github.com/user-attachments/assets/19d8a45e-4766-4f02-97c8-ce1812a90984" /># WAPT Internship Phase 2: Vulnerable Machine Deployment & Practical Penetration Testing
 
 | Field | Detail |
 |---|---|
@@ -19,6 +19,9 @@ For Phase 2 of the WAPT Internship, the task was to deploy an intentionally vuln
 The target selected was **Metasploitable 2**. The lab reused an existing VirtualBox environment originally built for a separate cybersecurity training, re-validated for this engagement.
 
 ## 2. Lab Setup and Network Configuration
+The lab was configured using Oracle VirtualBox, with Kali Linux and Metasploitable 2 connected through a dedicated NAT Network named TSAcademyNet.
+Kali Linux was configured with two active network adapters to support separate cybersecurity training environments. Adapter 1 (eth0) remained connected to the existing NatNetwork, while Adapter 2 (eth1) was connected to TSAcademyNet for this assessment. This allowed the existing training network configuration to remain unchanged while establishing connectivity with the Metasploitable 2 target, which was connected exclusively to TSAcademyNet with its second adapter disabled.
+Both NAT Networks used the same IPv4 prefix (10.0.2.0/24), a configuration that could introduce routing ambiguity on the dual-homed Kali machine. During testing, the correct assessment interface was selected to establish connectivity with the target.
 
 | Component | Detail |
 |---|---|
@@ -49,7 +52,9 @@ The target selected was **Metasploitable 2**. The lab reused an existing Virtual
 | Operating system | Ubuntu-based Linux, kernel 2.6.24 |
 | Purpose | Intentionally vulnerable training target (VulnHub) |
 
-<img width="1434" height="740" alt="metasploitable IP" src="https://github.com/user-attachments/assets/d0d8c9e5-f517-48f0-98b1-6c19209315ff" />
+
+**Evidence: Metasploitable Network Configuration:**
+<img width="1440" height="743" alt="Metasploit net" src="https://github.com/user-attachments/assets/7af1d321-975f-4e85-95f0-d302738e5602" />
 
 
 ## 4. Scope and Methodology
@@ -65,10 +70,11 @@ The target selected was **Metasploitable 2**. The lab reused an existing Virtual
 | nmap | Service discovery (-sV) and vulnerability scripting (--script vuln) |
 | ftp (CLI client) | Manually triggering the vsFTPd 2.3.4 backdoor |
 | netcat (nc) | Manual exploitation of the resulting backdoor and bindshell listeners, outside of Metasploit |
+| Metasploit Framework (msfconsole)  | Exploit execution (Samba usermap_script) |
 
 ## 5. Reconnaissance and Enumeration
 
-A connectivity check and two nmap scans were run against the target.
+An nmap service-version scan (nmap -sV 10.0.2.10) identified 23 open ports and services on the target, a number consistent with Metasploitable 2's intentionally insecure default build. A follow-up vulnerability scan (nmap --script vuln 10.0.2.10) flagged several of these services as having known, scriptable weaknesses, including an explicit VULNERABLE (Exploitable) result against the vsFTPd service.
 
 **Evidence: Connectivity check (ping):**
 <img width="1270" height="177" alt="ping -c" src="https://github.com/user-attachments/assets/5249d633-2b54-401d-879f-673d588ac94b" />
@@ -106,7 +112,7 @@ nmap --script vuln 10.0.2.10
 | 2 | Root bindshell (1524/tcp) | No CVE (backdoor) | Critical | **Confirmed** |
 | 3 | UnrealIRCd backdoor (6667/irc) | CVE-2010-2075 | Critical | Assessed |
 | 4 | Java RMI default config RCE (1099) | RMI default config | Critical | Assessed |
-| 5 | Samba usermap_script RCE (139, 445) | CVE-2007-2447 | High | Assessed |
+| 5 | Samba usermap_script RCE (139, 445) | CVE-2007-2447 | High | **Confirmed** |
 | 6 | Exposed MySQL and PostgreSQL (3306, 5432) | Weak/default creds | High | Assessed |
 | 7 | World-readable NFS export (2049) | Misconfiguration | High | Assessed |
 | 8 | VNC weak authentication (5900) | Weak credentials | High | Assessed |
@@ -118,10 +124,12 @@ nmap --script vuln 10.0.2.10
 | 14 | Weak password hashing (MD5 in /etc/shadow) | Misconfiguration | Medium | Assessed |
 
 ## 7. Exploitation Methodology and Evidence
+Three findings were proven through live, hands-on exploitation during this assessment, rather than version inference alone; a further finding (the port 1524 root bindshell) is corroborated by the nmap service-banner evidence in Figure 2 above, which explicitly labels the service "Metasploitable root shell". Each confirmed finding is documented below with the method used and the evidence captured.
+
 
 ### 7.1 vsFTPd 2.3.4 Backdoor (CVE-2011-2523)
 
-The vulnerability scan flagged the FTP service on port 21 as VULNERABLE (Exploitable). This version of vsFTPd contains a backdoor: sending a username ending in the sequence `:)` to the FTP service opens a listener on port 6200 that spawns a root shell to any client that connects to it.
+The vulnerability scan flagged the FTP service on port 21 as VULNERABLE (Exploitable). This version of vsFTPd contains a backdoor; sending a username ending in the sequence `:)` to the FTP service opens a listener on port 6200 that spawns a root shell to any client that connects to it.
 
 ```
 ftp 10.0.2.10
