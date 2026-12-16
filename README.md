@@ -1,4 +1,4 @@
-<img width="468" height="172" alt="image" src="https://github.com/user-attachments/assets/19d8a45e-4766-4f02-97c8-ce1812a90984" /># WAPT Internship Phase 2: Vulnerable Machine Deployment & Practical Penetration Testing
+# WAPT Internship Phase 2: Vulnerable Machine Deployment & Practical Penetration Testing
 
 | Field | Detail |
 |---|---|
