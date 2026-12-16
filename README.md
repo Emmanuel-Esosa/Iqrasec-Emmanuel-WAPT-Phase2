@@ -132,7 +132,9 @@ Three findings were proven through live, hands-on exploitation during this asses
 The vulnerability scan flagged the FTP service on port 21 as VULNERABLE (Exploitable). This version of vsFTPd contains a backdoor; sending a username ending in the sequence `:)` to the FTP service opens a listener on port 6200 that spawns a root shell to any client that connects to it.This was triggered manually, independently of nmap's own scripted check, as follows:
 
 •    ftp 10.0.2.10: connect to the FTP service
+
 •    Username: user:): the trailing smiley is the trigger
+
 •    Password: (left blank / any value): the backdoor does not depend on authentication succeeding
 
 **Evidence 6: FTP session with the trigger username submitted**
