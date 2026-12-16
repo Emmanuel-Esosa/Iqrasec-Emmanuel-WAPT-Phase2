@@ -164,7 +164,7 @@ nc 10.0.2.10 1524
 
 The connection established an interactive root shell without requiring authentication. The resulting root@metasploitable:/# prompt indicated that root access had been obtained. The commands id, whoami, and hostname were executed which confirmed full root control of the target system.
 
-**Evidence 7: successful netcat connection and command outputs confirming root privileges on the Metasploitable target**
+**Evidence 8: successful netcat connection and command outputs confirming root privileges on the Metasploitable target**
 
 <img width="1440" height="263" alt="nc 1524" src="https://github.com/user-attachments/assets/edfa4937-9b93-434b-94a6-c56243cd55c9" />
 
@@ -179,11 +179,11 @@ hostname
 cat /etc/shadow
 ```
 
-**Evidence 8: whoami, hostname, and the start of the /etc/shadow dump:**
+**Evidence 9: whoami, hostname, and the start of the /etc/shadow dump:**
 <img width="1427" height="731" alt="etc shadow screensjot" src="https://github.com/user-attachments/assets/839d36e0-ce28-424a-b9db-5af1a012bede" />
 
 
-**Evidence 9: /etc/shadow continued, showing password hashes for every local account:**
+**Evidence 10: /etc/shadow continued, showing password hashes for every local account:**
 <img width="1432" height="746" alt="etc shadow continued" src="https://github.com/user-attachments/assets/fdd9e4ac-646d-4d03-89ab-c248e9b82b07" />
 
 
@@ -199,11 +199,11 @@ The resulting shell was verified using identity-checking commands. The output co
 
 **Result**: The Samba vulnerability was successfully exploited, resulting in remote command execution with root privileges on the target.
 
-**Evidence 10: Metasploit module configured: RHOSTS, RPORT and LHOST confirmed via show options before running** 
+**Evidence 11: Metasploit module configured: RHOSTS, RPORT and LHOST confirmed via show options before running** 
 
 <img width="1440" height="743" alt="samba 1" src="https://github.com/user-attachments/assets/1933298a-3471-4add-8b09-2d87af5a3b5c" />
 
-**Evidence 11: Command shell session opened; id returns uid=0(root) gid=0(root), whoami returns root**
+**Evidence 12: Command shell session opened; id returns uid=0(root) gid=0(root), whoami returns root**
 
 
 <img width="1440" height="743" alt="samba 2" src="https://github.com/user-attachments/assets/cd7ab0e8-3d68-4b41-bdbc-43d9d4e05e90" />
