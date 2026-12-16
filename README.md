@@ -23,9 +23,11 @@ The target selected was **Metasploitable 2**. The lab reused an existing Virtual
 | Component | Detail |
 |---|---|
 | Hypervisor | Oracle VirtualBox |
-| Isolated network | TSAcademyNet: VirtualBox NAT Network, 10.0.2.0/24 |
-| Attacker machine | Kali Linux (10.0.2.2) |
-| Target machine | Metasploitable 2 (10.0.2.10, static IP) |
+| Attacker machine | Kali Linux |
+| Kali Adapter 1 (eth0) | NAT Network- NatNetwork |
+| Kali Adapter 2 (eth1) | NAT Network- TSAcademyNet |
+| Kali assessment IP | 10.0.2.4 (eth1, during Samba testing) |
+| Target machine | Metasploitable 2 |
 | Internet access to target | None: NAT Network has no route to the public internet |
 
 
