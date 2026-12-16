@@ -191,8 +191,11 @@ cat /etc/shadow
 ### 7.4 Samba usermap_script RCE (CVE-2007-2447)
 
 Samba services were identified on ports 139 and 445 during reconnaissance and service enumeration. Further investigation established that the Metasploitable 2 target had the vulnerable username map script configuration associated with CVE-2007-2447.
+
 The vulnerability was tested using the Metasploit Framework's exploit/multi/samba/usermap_script module within the isolated lab environment.
+
 During the initial attempt, the reverse connection was unsuccessful because the callback address was configured to an interface on a different network. After correcting the callback address to Kali's IP address on the shared TSAcademyNet interface (10.0.2.4), the exploit successfully established a command shell on the target (10.0.2.10).
+
 The resulting shell was verified using identity-checking commands. The output confirmed:
 
 * id: uid=0(root) gid=0(root)
