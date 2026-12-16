@@ -12,7 +12,7 @@
 
 This assessment was performed entirely within an isolated, personally owned virtual lab environment against Metasploitable 2, a machine intentionally built and distributed for penetration-testing practice. No systems outside this lab were accessed, scanned, or tested at any point. This report and its contents are for educational purposes as part of the IqraSec Academy WAPT Internship and must not be used against any system without explicit written authorization.
 
-## 1. Introduction
+## 1. Project Overview and Objective
 
 For Phase 2 of the WAPT Internship, the task was to deploy an intentionally vulnerable machine in an isolated virtual lab, perform reconnaissance and enumeration, identify vulnerabilities, exploit the target to gain unauthorized access, and document the full process in a professional VAPT report.
 
