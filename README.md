@@ -101,6 +101,7 @@ nmap -sV 10.0.2.10
 nmap --script vuln 10.0.2.10
 ```
 
+> Raw scan output was saved to metasploitable_scan.txt and vuln_scan.txt for evidence and reference during write-up
 
 ## 6. Vulnerabilities Identified
 
