@@ -125,7 +125,7 @@ nmap --script vuln 10.0.2.10
 | 14 | Weak password hashing (MD5 in /etc/shadow) | Misconfiguration | Medium | Assessed |
 
 ## 7. Exploitation Methodology and Evidence
-Three findings were proven through live, hands-on exploitation during this assessment, rather than version inference alone. Each confirmed finding is documented below with the method used and the evidence captured.
+Three vulnerabilities were successfully exploited during the assessment, demonstrating three independent paths to root access. Each confirmed exploitation path is documented below, together with the method used and supporting evidence.
 
 ### Paths To Root Access
 
@@ -164,7 +164,7 @@ The service was accessed directly using netcat:
 nc 10.0.2.10 1524
 ```
 
-The connection established an interactive root shell without requiring authentication. The resulting root@metasploitable:/# prompt indicated that root access had been obtained. The commands id, whoami, and hostname were executed which confirmed full root control of the target system.
+The connection established an interactive root shell without requiring authentication. The resulting 'root@metasploitable:/#' prompt indicated that root access had been obtained. The commands id, whoami, and hostname were executed which confirmed full root control of the target system.
 
 **Evidence 8: successful netcat connection and command outputs confirming root privileges on the Metasploitable target**
 
@@ -197,6 +197,7 @@ The resulting shell was verified using identity-checking commands. The output co
 
 
 ### Post-Exploitation
+This activity was conducted after obtaining root access and is documented as a post-exploitation observation, not as an additional path to root access.
 
 ### 7.4 Credential Disclosure via /etc/shadow
 
