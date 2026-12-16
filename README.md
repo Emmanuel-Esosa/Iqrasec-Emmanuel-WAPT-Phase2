@@ -166,6 +166,8 @@ The connection established an interactive root shell without requiring authentic
 
 **Evidence 7: successful netcat connection and command outputs confirming root privileges on the Metasploitable target**
 
+<img width="1440" height="263" alt="nc 1524" src="https://github.com/user-attachments/assets/edfa4937-9b93-434b-94a6-c56243cd55c9" />
+
 
 ### 7.3 Credential Disclosure via /etc/shadow
 
@@ -217,7 +219,7 @@ The resulting shell was verified using identity-checking commands. The output co
 | Command | Result |
 |---|---|
 | id | uid=0(root) gid=0(root): confirmed via vsFTPd backdoor, port 1524 bindshell and Samba usermap_script |
-| whoami | root |
+| whoami | root : confirmed via vsFTPd backdoor shell, port 1524 bindshell and Samba usermap_script shell |
 | hostname | metasploitable |
 | cat /etc/shadow | Returned password hashes for every local account |
 
