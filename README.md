@@ -202,7 +202,8 @@ The resulting shell was verified using identity-checking commands. The output co
 **Evidence 11: Command shell session opened; id returns uid=0(root) gid=0(root), whoami returns root**
 
 
-<img width="1440" height="743" alt="samba 2" src="https://github.com/user-attachments/assets/6282ea8e-2c0c-47ab-8468-b664c6c0ff1d" 
+<img width="1440" height="743" alt="samba 2" src="https://github.com/user-attachments/assets/cd7ab0e8-3d68-4b41-bdbc-43d9d4e05e90" />
+
 
 
 **Together, these findings demonstrate a complete, realistic attack chain: an unauthenticated attacker on the local network can reach root access through at least three independent paths (the vsFTPd backdoor, the port 1524 bindshell, and the Samba misconfiguration), and from root, disclose every credential stored on the host.**
@@ -231,10 +232,10 @@ The resulting shell was verified using identity-checking commands. The output co
 
 An unauthenticated attacker with network access to this host can obtain full root control in minutes, using at least two independent, trivially automatable methods. The practical impact of this level of access includes:
 
-*Complete read/write/execute control over the target system and all data stored on it.
-*Disclosure of every local account's password hash, enabling offline cracking and potential credential reuse against other systems.
-*Use of the compromised host as a pivot point to attack other systems reachable from it, extending the impact beyond the single host.
-*No audit trail or authentication barrier for any of the three backdoor/misconfiguration paths exploited, meaning compromise would likely go undetected without dedicated monitoring.
+•    Complete read/write/execute control over the target system and all data stored on it.
+•    Disclosure of every local account's password hash, enabling offline cracking and potential credential reuse against other systems.
+•    Use of the compromised host as a pivot point to attack other systems reachable from it, extending the impact beyond the single host.
+•    No audit trail or authentication barrier for any of the three backdoor/misconfiguration paths exploited, meaning compromise would likely go undetected without dedicated monitoring.
 
 Likelihood is rated High for all four confirmed findings: each requires only network reachability and no credentials, authentication bypass, or user interaction.
 
@@ -248,14 +249,16 @@ Likelihood is rated High for all four confirmed findings: each requires only net
 
 ## 11. Conclusion and Lessons Learned
 
-Metasploitable 2 at 10.0.2.10 is critically exposed: an unauthenticated attacker on the same network can reach full root control through at least two independent paths in minutes, and from there disclose every credential on the system. Immediate priority is removal of the two outright backdoors (vsFTPd, port 1524), followed by the configuration and patch-management fixes above.
+This assessment confirmed that Metasploitable 2 at 10.0.2.10 is critically exposed: an unauthenticated attacker on the same network segment can reach full root control through at least three independent paths in a matter of minutes, and from there disclose every credential on the system. The immediate priority for remediation is removal of the two outright backdoors (vsFTPd, port 1524) followed by the configuration and patch-management fixes above.
 
-This was the first time I manually triggered the vsFTPd backdoor via FTP and netcat myself, rather than relying on an automated Metasploit module, it helped clarify exactly what's happening under the hood: sending a crafted username opens a listener port, and connecting to that port directly hands over a root shell with zero authentication.
+
+This was my first time manually triggering the vsFTPd backdoor via FTP and connecting to the resulting shell with netcat, rather than relying on an automated Metasploit module. Doing it by hand made it clearer what the module is actually doing under the hood, sending a crafted username to trigger the listener, then connecting to it separately to get the shell. It was also the first time exploiting a target end-to-end using the Metasploit Framework itself, via the Samba usermap_script module. That exploit taught a different lesson: automation doesn't remove the need to understand the network. The module defaulted LHOST to the wrong interface (10.0.0.2, a network Metasploitable couldn't reach), so the exploit "completed" without opening a session. Checking my own interface configuration with ifconfig and correcting LHOST to the shared network address was what actually got the shell open.
+
 
 **Limitations:**
 - Findings marked Confirmed were exploited live; the remainder are based on service version and configuration evidence and were not individually exploited.
 - A small number of nmap vulnerability scripts errored during scanning (SQL injection, SMB regsvc-dos) and were treated as untested.
-- Testing was confined to a single host in an isolated, intentionally vulnerable training lab with no connection to the public internet.
+- Testing was confined to a single host within an intentionally vulnerable VirtualBox training environment. The target was connected to the TSAcademyNet NAT Network, and its outbound internet connectivity was not independently verified during the assessment. No external systems were included in the testing scope
 
 ## 12. AUTHOR
 
