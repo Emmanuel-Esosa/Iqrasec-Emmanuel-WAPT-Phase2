@@ -127,7 +127,7 @@ nmap --script vuln 10.0.2.10
 ## 7. Exploitation Methodology and Evidence
 Three findings were proven through live, hands-on exploitation during this assessment, rather than version inference alone. Each confirmed finding is documented below with the method used and the evidence captured.
 
-**Paths To Root Access**
+### Paths To Root Access
 
 ### 7.1 vsFTPd 2.3.4 Backdoor (CVE-2011-2523)
 
@@ -196,7 +196,7 @@ The resulting shell was verified using identity-checking commands. The output co
 <img width="1440" height="743" alt="samba 2" src="https://github.com/user-attachments/assets/cd7ab0e8-3d68-4b41-bdbc-43d9d4e05e90" />
 
 
-**Post-Exploitation**
+### Post-Exploitation
 
 ### 7.4 Credential Disclosure via /etc/shadow
 
