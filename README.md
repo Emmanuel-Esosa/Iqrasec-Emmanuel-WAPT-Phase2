@@ -124,7 +124,7 @@ nmap --script vuln 10.0.2.10
 | 14 | Weak password hashing (MD5 in /etc/shadow) | Misconfiguration | Medium | Assessed |
 
 ## 7. Exploitation Methodology and Evidence
-Three findings were proven through live, hands-on exploitation during this assessment, rather than version inference alone; a further finding (the port 1524 root bindshell) is corroborated by the nmap service-banner evidence in Figure 2 above, which explicitly labels the service "Metasploitable root shell". Each confirmed finding is documented below with the method used and the evidence captured.
+Three findings were proven through live, hands-on exploitation during this assessment, rather than version inference alone; a further finding (the port 1524 root bindshell) is corroborated by the nmap service-banner evidence in Evidence 4 above, which explicitly labels the service "Metasploitable root shell". Each confirmed finding is documented below with the method used and the evidence captured.
 
 
 ### 7.1 vsFTPd 2.3.4 Backdoor (CVE-2011-2523)
