@@ -1,4 +1,4 @@
-# WAPT Internship Phase 2: Vulnerable Machine Deployment & Practical Penetration Testing
+<img width="468" height="12" alt="image" src="https://github.com/user-attachments/assets/dc9da603-d2ad-4463-8ea9-213349491e7c" /># WAPT Internship Phase 2: Vulnerable Machine Deployment & Practical Penetration Testing
 
 | Field | Detail |
 |---|---|
@@ -28,13 +28,16 @@ The target selected was **Metasploitable 2**. The lab reused an existing Virtual
 | Kali Adapter 2 (eth1) | NAT Network- TSAcademyNet |
 | Kali assessment IP | 10.0.2.4 (eth1, during Samba testing) |
 | Target machine | Metasploitable 2 |
-| Internet access to target | None: NAT Network has no route to the public internet |
-
+| Target IP | 10.0.2.10 (static) |
+| Target Adapter 1 | NAT Network- TSAcademyNet |
+| Target Adapter 2 | Disabled |
 
 
 **Evidence: VirtualBox Network Settings (TSAcademyNet):**
 
 <img width="1434" height="739" alt="TSacademy net" src="https://github.com/user-attachments/assets/d89375f5-c545-431b-afb0-de33494ce29a" />
+
+<img width="1440" height="807" alt="NAT Network" src="https://github.com/user-attachments/assets/c400c36c-f942-4cf0-8e2d-ad34e586351a" />
 
 
 ## 3. Target Machine Details
