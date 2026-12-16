@@ -20,7 +20,9 @@ The target selected was **Metasploitable 2**. The lab reused an existing Virtual
 
 ## 2. Lab Setup and Network Configuration
 The lab was configured using Oracle VirtualBox, with Kali Linux and Metasploitable 2 connected through a dedicated NAT Network named TSAcademyNet.
+
 Kali Linux was configured with two active network adapters to support separate cybersecurity training environments. Adapter 1 (eth0) remained connected to the existing NatNetwork, while Adapter 2 (eth1) was connected to TSAcademyNet for this assessment. This allowed the existing training network configuration to remain unchanged while establishing connectivity with the Metasploitable 2 target, which was connected exclusively to TSAcademyNet with its second adapter disabled.
+
 Both NAT Networks used the same IPv4 prefix (10.0.2.0/24), a configuration that could introduce routing ambiguity on the dual-homed Kali machine. During testing, the correct assessment interface was selected to establish connectivity with the target.
 
 | Component | Detail |
