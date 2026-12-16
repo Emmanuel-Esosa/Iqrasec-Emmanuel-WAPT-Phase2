@@ -36,7 +36,7 @@ Both NAT Networks used the same IPv4 prefix (10.0.2.0/24), a configuration that 
 | Target Adapter 2 | Disabled |
 
 
-**Evidence: VirtualBox Network Settings (TSAcademyNet):**
+**Evidence 1: VirtualBox Network Settings (TSAcademyNet):**
 
 <img width="1434" height="739" alt="TSacademy net" src="https://github.com/user-attachments/assets/d89375f5-c545-431b-afb0-de33494ce29a" />
 
@@ -53,7 +53,7 @@ Both NAT Networks used the same IPv4 prefix (10.0.2.0/24), a configuration that 
 | Purpose | Intentionally vulnerable training target (VulnHub) |
 
 
-**Evidence: Metasploitable Network Configuration:**
+**Evidence 2: Metasploitable Network Configuration:**
 <img width="1440" height="743" alt="Metasploit net" src="https://github.com/user-attachments/assets/7af1d321-975f-4e85-95f0-d302738e5602" />
 
 
@@ -76,7 +76,7 @@ Both NAT Networks used the same IPv4 prefix (10.0.2.0/24), a configuration that 
 
 An nmap service-version scan (nmap -sV 10.0.2.10) identified 23 open ports and services on the target, a number consistent with Metasploitable 2's intentionally insecure default build. A follow-up vulnerability scan (nmap --script vuln 10.0.2.10) flagged several of these services as having known, scriptable weaknesses, including an explicit VULNERABLE (Exploitable) result against the vsFTPd service.
 
-**Evidence: Connectivity check (ping):**
+**Evidence 3: Connectivity check (ping):**
 <img width="1270" height="177" alt="ping -c" src="https://github.com/user-attachments/assets/5249d633-2b54-401d-879f-673d588ac94b" />
 
 
@@ -84,7 +84,7 @@ An nmap service-version scan (nmap -sV 10.0.2.10) identified 23 open ports and s
 ping -c 3 10.0.2.10
 ```
 
-**Evidence: nmap -sV full service scan (23 open ports identified):**
+**Evidence 4: nmap -sV full service scan (23 open ports identified):**
 <img width="1434" height="658" alt="nmap sv" src="https://github.com/user-attachments/assets/ef576304-bf3b-42e7-8aa8-31cc47e3abe0" />
 
 
@@ -92,7 +92,7 @@ ping -c 3 10.0.2.10
 nmap -sV 10.0.2.10
 ```
 
-**Evidence: nmap --script vuln scan (vsFTPd flagged VULNERABLE (Exploitable)):**
+**Evidence 5: nmap --script vuln scan (vsFTPd flagged VULNERABLE (Exploitable)):**
 <img width="1440" height="743" alt="vuln scan" src="https://github.com/user-attachments/assets/bc9b52cf-c759-41e7-a695-239266fd4925" />
 
 
@@ -129,36 +129,45 @@ Three findings were proven through live, hands-on exploitation during this asses
 
 ### 7.1 vsFTPd 2.3.4 Backdoor (CVE-2011-2523)
 
-The vulnerability scan flagged the FTP service on port 21 as VULNERABLE (Exploitable). This version of vsFTPd contains a backdoor; sending a username ending in the sequence `:)` to the FTP service opens a listener on port 6200 that spawns a root shell to any client that connects to it.
+The vulnerability scan flagged the FTP service on port 21 as VULNERABLE (Exploitable). This version of vsFTPd contains a backdoor; sending a username ending in the sequence `:)` to the FTP service opens a listener on port 6200 that spawns a root shell to any client that connects to it.This was triggered manually, independently of nmap's own scripted check, as follows:
 
-```
-ftp 10.0.2.10
-Username: user:)
-Password: (any value)
-```
+•    ftp 10.0.2.10: connect to the FTP service
+•    Username: user:): the trailing smiley is the trigger
+•    Password: (left blank / any value): the backdoor does not depend on authentication succeeding
 
-**Evidence: FTP session with the trigger username submitted:**
+**Evidence 6: FTP session with the trigger username submitted**
 <img width="1426" height="278" alt="ftp" src="https://github.com/user-attachments/assets/2812f1d7-8193-444c-ab56-327057e91cff" />
 
 
+With the trigger sent, a second terminal was used to connect to the resulting listener on port 6200 and confirm root access:
 
 ```
 nc 10.0.2.10 6200
 id
 ```
 
-**Evidence: id executed through the backdoor shell, returning uid=0(root):**
+**Evidence 7: id executed through the backdoor shell, returning uid=0(root)**
 <img width="1417" height="191" alt="nc id" src="https://github.com/user-attachments/assets/4a5f9e91-60f1-4e88-b518-1e4eb5494d37" />
 
 
 
 ### 7.2 Root Bindshell on Port 1524/tcp
 
-Port 1524 was identified in nmap as an open "bindshell" service, with nmap's own service-detection banner identifying it directly as "Metasploitable root shell." This is a separate, unauthenticated root shell to the vsFTPd backdoor above, exploited the same way using netcat, outside of any Metasploit module.
+Port 1524 was identified in the nmap scan as an open bindshell service, with nmap's service-detection banner identifying it as **"Metasploitable root shell"** (Evidence 4). This service provided a separate, unauthenticated root shell, independent of the vsFTPd backdoor discussed in Section 7.1.
+The service was accessed directly using netcat:
+
+```
+nc 10.0.2.10 1524
+```
+
+The connection established an interactive root shell without requiring authentication. The resulting root@metasploitable:/# prompt indicated that root access had been obtained. The commands id, whoami, and hostname were executed which confirmed full root control of the target system.
+
+**Evidence 7: successful netcat connection and command outputs confirming root privileges on the Metasploitable target**
+
 
 ### 7.3 Credential Disclosure via /etc/shadow
 
-From the root shell obtained via the vsFTPd backdoor, `whoami` and `hostname` were run to confirm the session belonged to the target, followed by `cat /etc/shadow` to confirm the full extent of the compromise. The hashes are stored using the legacy, weak MD5 format (`$1$` prefix).
+From the root shell obtained via the vsFTPd backdoor (7.1), `whoami` and `hostname` were run to confirm the session belonged to the target, followed by `cat /etc/shadow` to confirm the full extent of the compromise. The hashes are stored using the legacy, weak MD5 format (`$1$` prefix), which is itself reported separately as finding #14.
 
 ```
 whoami
@@ -166,23 +175,45 @@ hostname
 cat /etc/shadow
 ```
 
-**Evidence: whoami, hostname, and the start of the /etc/shadow dump:**
+**Evidence 8: whoami, hostname, and the start of the /etc/shadow dump:**
 <img width="1427" height="731" alt="etc shadow screensjot" src="https://github.com/user-attachments/assets/839d36e0-ce28-424a-b9db-5af1a012bede" />
 
 
-**Evidence: /etc/shadow continued, showing password hashes for every local account:**
+**Evidence 9: /etc/shadow continued, showing password hashes for every local account:**
 <img width="1432" height="746" alt="etc shadow continued" src="https://github.com/user-attachments/assets/fdd9e4ac-646d-4d03-89ab-c248e9b82b07" />
 
 
 ### 7.4 Samba usermap_script RCE (CVE-2007-2447)
 
-Metasploitable 2 ships with a misconfigured "username map script" option in smb.conf. This finding is assessed from service-version evidence (Samba smbd 3.X–4.X on ports 139/445); live exploitation via Metasploit (`exploit/multi/samba/usermap_script`) is a recommended next step to upgrade this finding to Confirmed.
+Samba services were identified on ports 139 and 445 during reconnaissance and service enumeration. Further investigation established that the Metasploitable 2 target had the vulnerable username map script configuration associated with CVE-2007-2447.
+The vulnerability was tested using the Metasploit Framework's exploit/multi/samba/usermap_script module within the isolated lab environment.
+During the initial attempt, the reverse connection was unsuccessful because the callback address was configured to an interface on a different network. After correcting the callback address to Kali's IP address on the shared TSAcademyNet interface (10.0.2.4), the exploit successfully established a command shell on the target (10.0.2.10).
+The resulting shell was verified using identity-checking commands. The output confirmed:
+
+* id: uid=0(root) gid=0(root)
+* whoami: root
+
+**Result**: The Samba vulnerability was successfully exploited, resulting in remote command execution with root privileges on the target.
+
+**Evidence 10: Metasploit module configured: RHOSTS, RPORT and LHOST confirmed via show options before running** 
+
+<img width="1440" height="743" alt="samba 1" src="https://github.com/user-attachments/assets/1933298a-3471-4add-8b09-2d87af5a3b5c" />
+
+**Evidence 11: Command shell session opened; id returns uid=0(root) gid=0(root), whoami returns root**
+
+
+<img width="1440" height="743" alt="samba 2" src="https://github.com/user-attachments/assets/6282ea8e-2c0c-47ab-8468-b664c6c0ff1d" 
+
+
+**Together, these findings demonstrate a complete, realistic attack chain: an unauthenticated attacker on the local network can reach root access through at least three independent paths (the vsFTPd backdoor, the port 1524 bindshell, and the Samba misconfiguration), and from root, disclose every credential stored on the host.**
+ 
+
 
 ## 8. Proof of Successful Compromise
 
 | Command | Result |
 |---|---|
-| id | uid=0(root) gid=0(root), confirmed via vsFTPd backdoor |
+| id | uid=0(root) gid=0(root): confirmed via vsFTPd backdoor, port 1524 bindshell and Samba usermap_script |
 | whoami | root |
 | hostname | metasploitable |
 | cat /etc/shadow | Returned password hashes for every local account |
@@ -194,10 +225,18 @@ Metasploitable 2 ships with a misconfigured "username map script" option in smb.
 | Finding | Likelihood | Impact | Risk Rating |
 |---|---|---|---|
 | vsFTPd 2.3.4 backdoor | High | Full root compromise | Critical |
-| Root bindshell (1524/tcp) | High | Full root compromise | Critical |
+| Root bindshell (1524/tcp) | High | Full root compromise | Critical 
+| Samba usermap_script RCE (139, 445)  | High | Full root compromise | Critical 
 | /etc/shadow credential disclosure | High | Full credential exposure, offline cracking | Critical |
 
-An unauthenticated attacker with network access to this host can obtain full root control in minutes, using at least two independent, trivially automatable methods. Impact includes complete control over the system and its data, disclosure of every local credential, and potential use of the host as a pivot point into other systems.
+An unauthenticated attacker with network access to this host can obtain full root control in minutes, using at least two independent, trivially automatable methods. The practical impact of this level of access includes:
+
+*Complete read/write/execute control over the target system and all data stored on it.
+*Disclosure of every local account's password hash, enabling offline cracking and potential credential reuse against other systems.
+*Use of the compromised host as a pivot point to attack other systems reachable from it, extending the impact beyond the single host.
+*No audit trail or authentication barrier for any of the three backdoor/misconfiguration paths exploited, meaning compromise would likely go undetected without dedicated monitoring.
+
+Likelihood is rated High for all four confirmed findings: each requires only network reachability and no credentials, authentication bypass, or user interaction.
 
 ## 10. Remediation Recommendations
 
