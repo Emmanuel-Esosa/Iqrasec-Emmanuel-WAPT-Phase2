@@ -127,6 +127,7 @@ nmap --script vuln 10.0.2.10
 ## 7. Exploitation Methodology and Evidence
 Three findings were proven through live, hands-on exploitation during this assessment, rather than version inference alone. Each confirmed finding is documented below with the method used and the evidence captured.
 
+**Paths To Root Access**
 
 ### 7.1 vsFTPd 2.3.4 Backdoor (CVE-2011-2523)
 
@@ -170,25 +171,7 @@ The connection established an interactive root shell without requiring authentic
 <img width="1440" height="263" alt="nc 1524" src="https://github.com/user-attachments/assets/edfa4937-9b93-434b-94a6-c56243cd55c9" />
 
 
-### 7.3 Credential Disclosure via /etc/shadow
-
-From the root shell obtained via the vsFTPd backdoor (7.1), `whoami` and `hostname` were run to confirm the session belonged to the target, followed by `cat /etc/shadow` to confirm the full extent of the compromise. The hashes are stored using the legacy, weak MD5 format (`$1$` prefix), which is itself reported separately as finding #14.
-
-```
-whoami
-hostname
-cat /etc/shadow
-```
-
-**Evidence 9: whoami, hostname, and the start of the /etc/shadow dump:**
-<img width="1427" height="731" alt="etc shadow screensjot" src="https://github.com/user-attachments/assets/839d36e0-ce28-424a-b9db-5af1a012bede" />
-
-
-**Evidence 10: /etc/shadow continued, showing password hashes for every local account:**
-<img width="1432" height="746" alt="etc shadow continued" src="https://github.com/user-attachments/assets/fdd9e4ac-646d-4d03-89ab-c248e9b82b07" />
-
-
-### 7.4 Samba usermap_script RCE (CVE-2007-2447)
+### 7.3 Samba usermap_script RCE (CVE-2007-2447)
 
 Samba services were identified on ports 139 and 445 during reconnaissance and service enumeration. Further investigation established that the Metasploitable 2 target had the vulnerable username map script configuration associated with CVE-2007-2447.
 
@@ -203,15 +186,34 @@ The resulting shell was verified using identity-checking commands. The output co
 
 **Result**: The Samba vulnerability was successfully exploited, resulting in remote command execution with root privileges on the target.
 
-**Evidence 11: Metasploit module configured: RHOSTS, RPORT and LHOST confirmed via show options before running** 
+**Evidence 9: Metasploit module configured: RHOSTS, RPORT and LHOST confirmed via show options before running** 
 
 <img width="1440" height="743" alt="samba 1" src="https://github.com/user-attachments/assets/1933298a-3471-4add-8b09-2d87af5a3b5c" />
 
-**Evidence 12: Command shell session opened; id returns uid=0(root) gid=0(root), whoami returns root**
+**Evidence 10: Command shell session opened; id returns uid=0(root) gid=0(root), whoami returns root**
 
 
 <img width="1440" height="743" alt="samba 2" src="https://github.com/user-attachments/assets/cd7ab0e8-3d68-4b41-bdbc-43d9d4e05e90" />
 
+
+**Post-Exploitation**
+
+### 7.4 Credential Disclosure via /etc/shadow
+
+From the root shell obtained via the vsFTPd backdoor (7.1), `whoami` and `hostname` were run to confirm the session belonged to the target, followed by `cat /etc/shadow` to confirm the full extent of the compromise. The hashes are stored using the legacy, weak MD5 format (`$1$` prefix), which is itself reported separately as finding #14.
+
+```
+whoami
+hostname
+cat /etc/shadow
+```
+
+**Evidence 11: whoami, hostname, and the start of the /etc/shadow dump:**
+<img width="1427" height="731" alt="etc shadow screensjot" src="https://github.com/user-attachments/assets/839d36e0-ce28-424a-b9db-5af1a012bede" />
+
+
+**Evidence 12: /etc/shadow continued, showing password hashes for every local account:**
+<img width="1432" height="746" alt="etc shadow continued" src="https://github.com/user-attachments/assets/fdd9e4ac-646d-4d03-89ab-c248e9b82b07" />
 
 
 **Together, these findings demonstrate a complete, realistic attack chain: an unauthenticated attacker on the local network can reach root access through at least three independent paths (the vsFTPd backdoor, the port 1524 bindshell, and the Samba misconfiguration), and from root, disclose every credential stored on the host.**
